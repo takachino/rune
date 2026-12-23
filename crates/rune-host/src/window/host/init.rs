@@ -622,6 +622,7 @@ impl Host {
             pacing_config: PacingConfig { ambient_period, unfocused_period, focused: true },
             slot,
             life: Life::Unopened,
+            font_ask: Default::default(),
             keeps_loop,
             geometry,
             geometry_watch: Default::default(),

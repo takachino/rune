@@ -3,7 +3,7 @@
 //! combination of the facts for the first, every short sequence of events for the second.
 
 use super::minimize::{HiddenPoll, MinimizeEffect, MinimizeEvent, shell_take, step};
-use super::{Minimize, WakeFacts, WakeWork};
+use super::{FontAsk, Minimize, WakeFacts, WakeWork};
 use crate::Cx;
 use crate::el::Tx;
 use crate::popup_menu::{PopupAnchor, PopupItem, PopupMenu, Presenter};
@@ -48,6 +48,24 @@ fn a_drain_asks_the_window_for_the_same_work_as_dev_for_every_fact() {
         cases += 1;
     }
     assert_eq!(cases, 256, "every combination of the facts");
+}
+
+/// Fonts that arrive while a window can't draw leave it behind on every turn until it shows.
+#[test]
+fn a_window_that_cannot_draw_asks_once_for_the_fonts_it_lacks() {
+    let mut fonts = FontAsk::default();
+    assert!(!fonts.turn(false, false), "it lacks none");
+    assert!(fonts.turn(true, false), "`CoveredDraw` needs one ask to draw a covered window later");
+    for _ in 0..3 {
+        assert!(!fonts.turn(true, false), "asking again would turn the loop at once");
+    }
+    assert!(fonts.turn(true, true), "it shows, and still lacks them");
+    assert!(fonts.turn(true, true), "a window that draws asks until a frame commits");
+    assert!(!fonts.turn(false, true));
+    assert!(fonts.turn(true, false), "covered again, and more arrived");
+    assert!(!fonts.turn(true, false));
+    assert!(!fonts.turn(false, false), "drawn while covered");
+    assert!(fonts.turn(true, false));
 }
 
 /// Every event a minimize meets as the window's call sites send it.

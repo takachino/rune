@@ -52,3 +52,24 @@ impl WakeWork {
         if (!f.launcher && f.covered) || minimized() { WakeWork::CoveredFrame } else { WakeWork::Paint }
     }
 }
+
+/// Whether a turn asks for a frame to take up fonts that arrived or changed.
+///
+/// `RuntimeCore::follow_font_families` answers yes on every turn until a frame commits, and a
+/// window that can't draw — hidden, covered or minimised — commits none. Asking on each of those
+/// turns would turn the loop at once until it shows, so it asks once: Windows draws a covered
+/// window later (`CoveredDraw`), and the first frame once it shows takes the fonts up.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[doc(hidden)] pub struct FontAsk {
+    /// It asked while it couldn't draw, for fonts it still lacks.
+    asked_unseen: bool,
+}
+
+impl FontAsk {
+    /// `behind`: it lacks fonts until a frame commits. `draws`: a frame asked for now would draw.
+    #[doc(hidden)] pub fn turn(&mut self, behind: bool, draws: bool) -> bool {
+        let asks = behind && (draws || !self.asked_unseen);
+        self.asked_unseen = behind && !draws;
+        asks
+    }
+}

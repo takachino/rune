@@ -129,6 +129,8 @@ use init::{HostInit, HostWaker};
     #[doc(hidden)] pub pacing_config: PacingConfig,
     /// Shown, hidden or closed for good; `win` holds the window while it has one.
     #[doc(hidden)] pub life: Life,
+    /// What its turns ask for fonts it lacks (`about_to_wait_in_turn`).
+    #[doc(hidden)] pub font_ask: super::state::FontAsk,
     /// Index of this host in `Windows::hosts`.
     #[doc(hidden)] pub slot: usize,
     /// False for windows `App::window` added: they live as long as the loop, never keep it.

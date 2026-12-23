@@ -498,7 +498,10 @@ impl Host {
         }
         self.drain_frame_presented();
         // Another window switched the font families (`Tx::set_font_families`) or mutated shared state.
-        let fonts_changed = self.app.rt_mut().follow_font_families();
+        let behind = self.app.rt_mut().follow_font_families();
+        // As `WindowFrame::gate` reads it.
+        let draws = behind && (self.launcher() || self.life.uncovered()) && !self.win.as_ref().is_some_and(Win::minimized);
+        let fonts_changed = self.font_ask.turn(behind, draws);
         if (fonts_changed || self.app.sync_shared_state()) && let Some(w) = &mut self.win {
             #[cfg(target_os = "windows")]
             crate::window::win32::handover::waiting::note_turn_fonts_changed(
